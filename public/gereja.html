@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Persebaran GKPI Indonesia & Mitra Baduta</title>
+<link rel="icon" type="image/png" href="/images/logo-gkpi.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f7fa;
+  --surface:#fff;
+  --surface-2:#f0f4f8;
+  --ink:#111827;
+  --ink-2:#374151;
+  --mute:#6b7280;
+  --line:#e5e7eb;
+  --primary:#0891b2;
+  --primary-d:#0e7490;
+  --primary-soft:rgba(8,145,178,.1);
+  --primary-glow:rgba(8,145,178,.35);
+  --accent:#f59e0b;
+  --danger:#ef4444;
+  --danger-soft:rgba(239,68,68,.1);
+  --success:#10b981;
+  --success-soft:rgba(16,185,129,.1);
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06);
+  --shadow:0 4px 24px rgba(0,0,0,.07);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.12);
+  --r:14px;
+  --r-lg:20px;
+}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ink);
+  font:15px/1.6 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{line-height:1.2;letter-spacing:-.025em}
+
+/* ─── Top navbar ─── */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{
+  max-width:1200px;margin:0 auto;padding:0 24px;
+  display:flex;align-items:center;gap:14px;height:58px;
+}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand img{width:36px;height:36px;border-radius:8px;object-fit:contain;background:#fff;box-shadow:var(--shadow-sm)}
+.brand strong{font-size:.95rem;font-weight:800;letter-spacing:-.01em}
+.topbar .tabs{margin-left:auto;display:flex;gap:4px}
+.topbar .tab{
+  font:inherit;font-size:.85rem;font-weight:600;padding:7px 16px;
+  border-radius:99px;border:none;background:transparent;color:var(--mute);
+  cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.topbar .tab:hover{color:var(--ink);background:var(--surface-2)}
+.topbar .tab.active{background:var(--primary);color:#fff;box-shadow:0 2px 8px var(--primary-glow)}
+.topbar .tab .badge{
+  display:inline-block;font-size:.7rem;font-weight:700;
+  padding:1px 7px;border-radius:99px;margin-left:5px;
+  background:rgba(255,255,255,.25);vertical-align:1px;
+}
+.topbar .tab:not(.active) .badge{background:var(--primary-soft);color:var(--primary)}
+
+/* ─── Hero ─── */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#064e5e 0%,#0891b2 50%,#06b6d4 100%);
+  color:#fff;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-in{
+  position:relative;max-width:1200px;margin:0 auto;
+  padding:48px 24px 56px;
+  display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;
+}
+@media(max-width:820px){.hero-in{grid-template-columns:1fr;padding:36px 20px 44px}}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);
+  backdrop-filter:blur(6px);border-radius:99px;padding:5px 14px;margin-bottom:16px;
+}
+.hero-badge::before{
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:#fbbf24;box-shadow:0 0 10px rgba(251,191,36,.7);
+}
+.hero h1{font-size:clamp(1.75rem,4vw,2.6rem);font-weight:900}
+.hero p{margin:12px 0 0;color:rgba(255,255,255,.8);max-width:52ch;font-size:.98rem;line-height:1.65}
+.hero-logo{
+  width:140px;height:140px;border-radius:24px;
+  background:rgba(255,255,255,.12);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.2);
+  display:grid;place-items:center;
+  box-shadow:0 20px 50px rgba(0,0,0,.18);
+}
+.hero-logo img{width:100px;height:100px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.2))}
+@media(max-width:820px){.hero-logo{width:100px;height:100px}.hero-logo img{width:70px;height:70px}}
+
+/* ─── Layout ─── */
+.wrap{max-width:1200px;margin:0 auto;padding:28px 24px 48px}
+@media(max-width:640px){.wrap{padding:20px 16px 40px}}
+.stack{display:flex;flex-direction:column;gap:22px}
+
+/* ─── Cards / Panels ─── */
+.card{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:24px;box-shadow:var(--shadow-sm);
+  transition:box-shadow .2s;
+}
+.card:hover{box-shadow:var(--shadow)}
+.card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.card h2{font-size:1.15rem;font-weight:800;color:var(--ink)}
+
+/* ─── Stats strip ─── */
+.stats-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stat-box{
+  position:relative;overflow:hidden;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:20px;transition:transform .18s,border-color .18s,box-shadow .18s;
+}
+.stat-box::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--primary);opacity:0;transition:opacity .18s;
+}
+.stat-box:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:var(--shadow);}
+.stat-box:hover::before{opacity:1}
+.stat-box b{
+  display:block;font-size:2.1rem;font-weight:900;line-height:1;
+  background:linear-gradient(135deg,var(--primary),var(--primary-d));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;margin-bottom:6px;font-variant-numeric:tabular-nums;
+}
+.stat-box span{font-size:.84rem;font-weight:600;color:var(--mute)}
+
+/* ─── Inputs ─── */
+label{display:block;font-size:.8rem;font-weight:700;color:var(--mute);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+.input-group{position:relative}
+.input-group .icon{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  width:18px;height:18px;color:var(--mute);pointer-events:none;
+}
+input,select{
+  width:100%;padding:10px 14px;border:1px solid var(--line);
+  border-radius:10px;background:var(--surface);color:var(--ink);
+  font:inherit;font-weight:500;transition:all .15s;
+}
+.input-group input{padding-left:40px}
+input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font:inherit;font-size:.88rem;font-weight:700;padding:10px 20px;
+  border-radius:10px;border:none;cursor:pointer;white-space:nowrap;
+  transition:all .15s;
+}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 8px var(--primary-glow)}
+.btn-primary:hover{background:var(--primary-d);transform:translateY(-1px);box-shadow:0 6px 16px var(--primary-glow)}
+.btn-outline{background:var(--surface);color:var(--primary);border:1px solid var(--line)}
+.btn-outline:hover{border-color:var(--primary);background:var(--primary-soft)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+.search-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:end}
+.filter-row{display:grid;grid-template-columns:1.4fr 1fr .8fr auto;gap:12px;align-items:end}
+@media(max-width:860px){.filter-row{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.search-row,.filter-row{grid-template-columns:1fr}}
+
+/* ─── Quick picks ─── */
+.quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.quick em{font-size:.8rem;font-style:normal;color:var(--mute);font-weight:500}
+.pill{
+  font:inherit;font-size:.8rem;font-weight:600;
+  padding:5px 14px;border-radius:99px;cursor:pointer;
+  background:var(--surface-2);color:var(--ink-2);
+  border:1px solid var(--line);transition:all .15s;
+}
+.pill:hover,.pill.active{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}
+
+/* ─── Chip / badge ─── */
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.78rem;font-weight:700;border-radius:99px;padding:4px 12px;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--mute);
+}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--mute)}
+.chip.on{background:var(--success-soft);color:var(--success);border-color:transparent}
+.chip.on i{background:var(--success);box-shadow:0 0 8px rgba(16,185,129,.5)}
+.chip.off{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+.chip.off i{background:var(--danger)}
+
+/* ─── Map & Legend ─── */
+.map-wrap{display:grid;grid-template-columns:1fr 230px;gap:16px;align-items:start}
+@media(max-width:900px){.map-wrap{grid-template-columns:1fr}}
+#map{
+  width:100%;height:460px;border-radius:var(--r);
+  border:1px solid var(--line);z-index:1;
+}
+@media(max-width:640px){#map{height:320px}}
+.legend{
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:var(--r);padding:14px;max-height:460px;overflow-y:auto;
+}
+.legend h3{font-size:.88rem;font-weight:800;margin-bottom:10px;color:var(--ink-2)}
+.legend-list{display:flex;flex-direction:column;gap:3px}
+@media(max-width:900px){.legend-list{flex-direction:row;flex-wrap:wrap}}
+.leg-btn{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:7px 10px;border-radius:8px;border:1.5px solid transparent;
+  background:transparent;color:var(--ink-2);font:inherit;font-size:.82rem;font-weight:600;
+  cursor:pointer;text-align:left;transition:all .12s;
+}
+@media(max-width:900px){.leg-btn{width:auto}}
+.leg-btn:hover,.leg-btn.active{background:var(--surface);border-color:var(--primary);color:var(--primary)}
+.leg-btn .n{margin-left:auto;font-size:.72rem;color:var(--mute);font-weight:500}
+.pin-icon{background:transparent!important;border:none!important}
+.leaflet-popup-content-wrapper{border-radius:12px!important;box-shadow:var(--shadow-lg)!important}
+.leaflet-popup-content{
+  font-family:Inter,sans-serif!important;font-size:13px;line-height:1.55;
+  margin:12px 14px!important;min-width:220px;
+}
+.leaflet-popup-content .popup-name{font-size:15px;font-weight:800;color:#111827;margin-bottom:2px}
+.leaflet-popup-content .popup-pastor{font-weight:600;color:#374151;margin-bottom:4px}
+.leaflet-popup-content .popup-addr{color:#6b7280;margin-bottom:6px}
+.leaflet-popup-content .popup-link{
+  display:inline-flex;align-items:center;gap:4px;
+  font-weight:700;color:var(--primary);text-decoration:none;
+}
+.leaflet-popup-content .popup-link:hover{text-decoration:underline}
+
+/* ─── Church cards ─── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.church{
+  border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;
+  background:var(--surface);display:grid;grid-template-columns:44px 1fr;gap:14px;
+  transition:all .18s;
+}
+.church:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:var(--shadow)}
+.church .dot{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--primary),var(--primary-d));
+  display:grid;place-items:center;flex-shrink:0;
+  box-shadow:0 4px 12px var(--primary-glow);
+}
+.church h3{font-size:.98rem;font-weight:700;margin-bottom:5px}
+.church p{margin:2px 0;font-size:.86rem;color:var(--mute)}
+.church .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.church .btns a,.church .btns button{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:5px 11px;border-radius:8px;border:none;cursor:pointer;
+  background:var(--primary-soft);color:var(--primary);
+  font:inherit;font-weight:700;font-size:.78rem;text-decoration:none;
+  transition:all .12s;
+}
+.church .btns a:hover,.church .btns button:hover{background:var(--primary);color:#fff}
+.tag{
+  display:inline-block;font-size:.68rem;font-weight:800;
+  letter-spacing:.04em;text-transform:uppercase;
+  background:var(--primary-soft);color:var(--primary);
+  border-radius:99px;padding:2px 10px;margin-bottom:7px;
+}
+
+/* ─── Messages & States ─── */
+.msg{padding:12px 14px;border-radius:10px;font-size:.88rem;font-weight:600;margin:14px 0 0;display:none}
+.msg.err{display:block;background:var(--danger-soft);color:var(--danger)}
+.msg.ok{display:block;background:var(--success-soft);color:var(--success)}
+.empty{color:var(--mute);padding:8px 0;font-size:.9rem}
+
+.state{text-align:center;padding:48px 24px}
+.state .state-icon{
+  width:60px;height:60px;border-radius:16px;margin:0 auto 16px;
+  display:grid;place-items:center;
+  background:var(--primary-soft);color:var(--primary);
+  font-size:1.5rem;font-weight:900;
+}
+.state h2{margin-bottom:8px;font-size:1.2rem;font-weight:800}
+.state p{margin:0 auto;max-width:48ch;color:var(--mute)}
+
+/* ─── Table ─── */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+th{
+  background:var(--surface-2);color:var(--mute);
+  font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
+}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .1s}
+tbody tr:hover{background:var(--surface-2)}
+
+.note{font-size:.8rem;color:var(--mute);margin:14px 0 0}
+
+/* ─── Footer ─── */
+.site-footer{
+  margin-top:32px;
+  background:#0f172a;
+  color:#cbd5e1;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+.footer-in{
+  max-width:1200px;margin:0 auto;padding:40px 24px 28px;
+  display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px;
+}
+@media(max-width:780px){.footer-in{grid-template-columns:1fr;gap:24px;padding:32px 18px 22px}}
+.footer-brand{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.footer-brand img{width:40px;height:40px;border-radius:10px;background:#fff;padding:4px;object-fit:contain}
+.footer-brand strong{font-size:1rem;font-weight:800;color:#fff}
+.site-footer p{font-size:.86rem;color:#94a3b8;line-height:1.6;max-width:42ch}
+.site-footer h4{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#fff;margin-bottom:12px}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:8px}
+.footer-links a,.footer-links button{
+  background:none;border:none;padding:0;font:inherit;font-size:.86rem;
+  color:#94a3b8;text-decoration:none;cursor:pointer;text-align:left;transition:color .15s;
+}
+.footer-links a:hover,.footer-links button:hover{color:#22d3ee}
+.footer-bottom{
+  max-width:1200px;margin:0 auto;padding:16px 24px 24px;
+  border-top:1px solid rgba(255,255,255,.08);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  font-size:.8rem;color:#64748b;
+}
+.footer-bottom a{color:#22d3ee;text-decoration:none;font-weight:600}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeUp .3s ease-out}
+</style>
+</head>
+<body>
+
+<!-- ─── NAVBAR ─── -->
+<nav class="topbar">
+  <div class="topbar-in">
+    <a href="/" class="brand">
+      <img src="/images/logo-gkpi.png" alt="Logo GKPI">
+      <strong>GKPI Sinode</strong>
+    </a>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="nasional" role="tab" aria-selected="true">
+        Persebaran GKPI <span class="badge" id="badgeTotal">…</span>
+      </button>
+      <button type="button" class="tab" data-tab="baduta" role="tab" aria-selected="false">
+        Mitra Baduta <span class="badge">Integrasi</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ─── HERO ─── -->
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <span class="hero-badge">Gereja Kristen Protestan Indonesia</span>
+      <h1>Persebaran GKPI Indonesia<br>& Mitra Pendampingan Baduta</h1>
+      <p>Direktori 266 Resort dan Jemaat Khusus GKPI di seluruh Indonesia — terintegrasi dengan program pendampingan baduta (bawah dua tahun) bersama posyandu mitra.</p>
+    </div>
+    <div class="hero-logo">
+      <img src="/images/logo-gkpi.png" alt="Logo Resmi GKPI Sinode">
+    </div>
+  </div>
+</header>
+
+<!-- ─── MAIN CONTENT ─── -->
+<div class="wrap">
+<div class="stack">
+
+<!-- ═══ TAB 1: PERSEBARAN GKPI ═══ -->
+<div id="tab-nasional" class="stack fade-in">
+
+  <!-- Stats -->
+  <div class="stats-strip" id="natStats">
+    <div class="stat-box"><b>…</b><span>Total Gereja GKPI</span></div>
+    <div class="stat-box"><b>…</b><span>Resort</span></div>
+    <div class="stat-box"><b>…</b><span>Jemaat Khusus</span></div>
+    <div class="stat-box"><b>…</b><span>Wilayah Pelayanan</span></div>
+  </div>
+
+  <!-- Map -->
+  <section class="card">
+    <div class="card-head">
+      <h2>🗺️ Peta Persebaran</h2>
+      <span class="chip on"><i></i><em id="mapCount">Memuat titik gereja…</em></span>
+    </div>
+    <div class="map-wrap">
+      <div id="map"></div>
+      <aside class="legend">
+        <h3>Wilayah Pelayanan</h3>
+        <div id="wilayahLegend" class="legend-list"></div>
+      </aside>
+    </div>
+    <p class="note">Arahkan kursor ke pin untuk melihat info gereja. Klik nama Wilayah di samping untuk menyaring peta.</p>
+  </section>
+
+  <!-- Directory -->
+  <section class="card">
+    <div class="card-head">
+      <h2>📋 Direktori Gereja</h2>
+      <span class="note" id="dirCount" style="margin:0"></span>
+    </div>
+    <div class="filter-row" style="margin-bottom:18px">
+      <div>
+        <label for="qAll">Cari gereja, alamat, atau pendeta</label>
+        <div class="input-group">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="qAll" placeholder="Ketik nama gereja, kota, pendeta…" autocomplete="off">
+        </div>
+      </div>
+      <div>
+        <label for="fWilayah">Wilayah</label>
+        <select id="fWilayah"><option value="">Semua Wilayah</option></select>
+      </div>
+      <div>
+        <label for="fKategori">Kategori</label>
+        <select id="fKategori">
+          <option value="">Semua</option>
+          <option value="Resort">Resort</option>
+          <option value="Jemaat Khusus">Jemaat Khusus</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-outline" id="btnReset">Reset</button>
+    </div>
+    <div id="natCards" class="grid"></div>
+    <p id="natInfo" class="note"></p>
+  </section>
+</div>
+
+<!-- ═══ TAB 2: MITRA BADUTA ═══ -->
+<div id="tab-baduta" class="stack fade-in" hidden>
+  <section class="card">
+    <div class="search-row">
+      <div>
+        <label for="kab">Kabupaten / Kota Mitra</label>
+        <div class="input-group">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="kab" list="kablist" placeholder="Ketik wilayah, mis. Tebing Tinggi" autocomplete="off">
+        </div>
+        <datalist id="kablist"><option>Tebing Tinggi</option><option>Pematangsiantar</option><option>Simalungun</option><option>Serdang Bedagai</option></datalist>
+      </div>
+      <button class="btn btn-primary" id="btnLoad">Cari Wilayah</button>
+      <button class="btn btn-outline" id="btnKirim" hidden>Kirim ke Elvita</button>
+    </div>
+    <div class="quick">
+      <em>Wilayah integrasi:</em>
+      <button type="button" class="pill" data-kab="Tebing Tinggi">🟢 Tebing Tinggi</button>
+      <button type="button" class="pill" data-kab="Pematangsiantar">Pematangsiantar</button>
+      <button type="button" class="pill" data-kab="Simalungun">Simalungun</button>
+      <button type="button" class="pill" data-kab="Serdang Bedagai">Serdang Bedagai</button>
+    </div>
+    <div id="msgSide" class="msg"></div>
+  </section>
+
+  <section id="state" class="card state">
+    <div class="state-icon" id="stateIco">?</div>
+    <h2 id="stateTitle">Pilih wilayah integrasi</h2>
+    <p id="stateText">Saat ini pertukaran data baduta dengan Posyandu Elvita aktif untuk wilayah Tebing Tinggi.</p>
+  </section>
+
+  <div id="isi" class="stack" hidden>
+    <section class="card">
+      <div class="card-head">
+        <h2>📊 Ringkasan Baduta</h2>
+        <span id="conn" class="chip"><i></i><em>memuat</em></span>
+      </div>
+      <div id="stats" class="stats-strip"></div>
+      <p class="note">Angka ringkasan dari API Posyandu Elvita, tanpa identitas anak.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>⛪ Gereja Mitra di <span id="kabLabel"></span></h2>
+      </div>
+      <div id="cards" class="grid"></div>
+      <p id="infoGereja" class="note"></p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>📅 Kegiatan Pendampingan</h2>
+      </div>
+      <div id="kegiatan" class="empty">Memuat data…</div>
+      <p class="note">Rencana kegiatan dari posyandu. Daftar ini diperbarui otomatis tiap 10 detik.</p>
+    </section>
+  </div>
+</div>
+
+</div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-in">
+    <div>
+      <div class="footer-brand">
+        <img src="/images/logo-gkpi.png" alt="Logo GKPI">
+        <strong>GKPI Sinode</strong>
+      </div>
+      <p>Portal direktori persebaran Resort dan Jemaat Khusus Gereja Kristen Protestan Indonesia (GKPI), terintegrasi dengan program pendampingan baduta bersama posyandu mitra.</p>
+    </div>
+    <div>
+      <h4>Menu</h4>
+      <ul class="footer-links">
+        <li><button type="button" onclick="document.querySelector('.tab[data-tab=nasional]').click();window.scrollTo({top:0,behavior:'smooth'})">Persebaran GKPI Indonesia</button></li>
+        <li><button type="button" onclick="document.querySelector('.tab[data-tab=nasional]').click();document.getElementById('map').scrollIntoView({behavior:'smooth'})">Peta Wilayah Pelayanan</button></li>
+        <li><button type="button" onclick="document.querySelector('.tab[data-tab=baduta]').click();window.scrollTo({top:0,behavior:'smooth'})">Mitra Posyandu (Baduta)</button></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Sumber &amp; API</h4>
+      <ul class="footer-links">
+        <li><a href="https://gkpisinode.org/resort-jemaat-khusus/" target="_blank" rel="noopener">GKPI Sinode Resmi</a></li>
+        <li><a href="/api/gereja" target="_blank" rel="noopener">REST API Gereja</a></li>
+        <li><a href="/api/kegiatan" target="_blank" rel="noopener">REST API Kegiatan</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 GKPI Sinode &middot; Persebaran Gereja &amp; Pendampingan Baduta</span>
+    <span>Sumber data: <a href="https://gkpisinode.org/" target="_blank" rel="noopener">gkpisinode.org</a></span>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const crossIcon = '<svg width="20" height="20" viewBox="0 0 18 18"><rect x="7.5" y="1" width="3" height="16" rx="1.2" fill="#fff"/><rect x="3" y="5.5" width="12" height="3" rx="1.2" fill="#fff"/></svg>';
+let mitraAktif = false, semuaGereja = [], map = null, markersLayer = null;
+
+function show(el, text, type){ el.className = 'msg ' + type; el.textContent = text; }
+function conn(ok){ const c = $('#conn'); c.className = 'chip ' + (ok ? 'on' : 'off'); c.querySelector('em').textContent = ok ? 'Data posyandu terbarui' : 'Data posyandu belum tersedia'; }
+
+async function call(path, opts){
+  let res;
+  try { res = await fetch(path, opts); }
+  catch(e){ throw new Error('Data belum bisa dimuat. Periksa koneksi.'); }
+  let j = null;
+  try { j = await res.json(); } catch(e){}
+  if (!res.ok){
+    const m = j && (j.messages ? (typeof j.messages === 'string' ? j.messages : Object.values(j.messages).join(', ')) : j.message);
+    throw new Error(m || 'Server membalas status ' + res.status);
+  }
+  return j;
+}
+
+function renderCard(g, withFocus = false){
+  const maps = (g.latitude && g.longitude)
+    ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g.latitude+','+g.longitude)}" target="_blank" rel="noopener">📍 Google Maps</a>` : '';
+  const fokus = (withFocus && g.latitude && g.longitude)
+    ? `<button type="button" onclick="fokusPeta(${Number(g.latitude)},${Number(g.longitude)})">🗺️ Lihat di Peta</button>` : '';
+  return `<article class="church"><div class="dot">${crossIcon}</div><div>
+    <span class="tag">${esc(g.kategori)}</span>
+    <h3>${esc(g.nama_gereja)}</h3>
+    <p>${esc(g.alamat)}</p>
+    <p>Pdt. ${esc(g.nama_pendeta || '-')}${g.no_telepon ? ' · '+esc(g.no_telepon) : ''}</p>
+    <p>${esc(g.nama_wilayah)}${g.cakupan_area ? ' · '+esc(g.cakupan_area) : ''}</p>
+    <div class="btns">${fokus}${maps}</div></div></article>`;
+}
+
+// ─── Tabs ───
+document.querySelectorAll('.tab[data-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const t = btn.dataset.tab;
+    document.querySelectorAll('.tab').forEach(b => { b.classList.toggle('active', b.dataset.tab===t); b.setAttribute('aria-selected', b.dataset.tab===t); });
+    $('#tab-nasional').hidden = t !== 'nasional';
+    $('#tab-baduta').hidden = t !== 'baduta';
+    if (t === 'nasional' && map) setTimeout(() => map.invalidateSize(), 80);
+  });
+});
+
+// ─── Map colors ───
+const W_COLORS = ['#1e293b','#2563eb','#b45309','#64748b','#047857','#0284c7','#dc2626','#ea580c','#7c3aed','#0891b2','#ca8a04','#db2777'];
+function wColor(nm){ const m = String(nm||'').match(/\d+/); return W_COLORS[((m ? parseInt(m[0],10)-1 : 0) % W_COLORS.length + W_COLORS.length) % W_COLORS.length]; }
+function pinSvg(c, s=24){ return `<svg width="${s}" height="${Math.round(s*1.3)}" viewBox="0 0 24 32"><path d="M12 0C5.4 0 0 5.4 0 12c0 8.4 12 20 12 20s12-11.6 12-20C24 5.4 18.6 0 12 0z" fill="${c}" stroke="#fff" stroke-width="1.5"/><circle cx="12" cy="11.5" r="4" fill="#fff"/></svg>`; }
+
+function initMap(){
+  if (map || typeof L === 'undefined') return;
+  map = L.map('map', { scrollWheelZoom: false }).setView([2.0, 99.5], 7);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> | GKPI Sinode' }).addTo(map);
+  markersLayer = L.layerGroup().addTo(map);
+}
+
+window.fokusPeta = function(lat, lng){
+  if (!map) return;
+  map.setView([lat, lng], 15, { animate: true });
+  document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
+function renderLegend(wList){
+  const box = $('#wilayahLegend');
+  const cur = $('#fWilayah').value;
+  const cnt = {}; semuaGereja.forEach(g => cnt[g.nama_wilayah] = (cnt[g.nama_wilayah]||0)+1);
+  box.innerHTML = `<button type="button" class="leg-btn ${cur===''?'active':''}" data-wil="">Semua Wilayah <span class="n">${semuaGereja.length}</span></button>` +
+    wList.map(w => `<button type="button" class="leg-btn ${cur===w?'active':''}" data-wil="${esc(w)}">${pinSvg(wColor(w),13)}<span>${esc(w)}</span><span class="n">${cnt[w]||0}</span></button>`).join('');
+  box.querySelectorAll('.leg-btn').forEach(b => b.addEventListener('click', () => { $('#fWilayah').value = b.dataset.wil; applyFilter(); }));
+}
+
+function renderNasional(list){
+  const LIMIT = 24, shown = list.slice(0, LIMIT);
+  $('#natCards').innerHTML = shown.length ? shown.map(g => renderCard(g, true)).join('') : '<p class="empty">Tidak ada gereja yang cocok.</p>';
+  $('#dirCount').textContent = `Menampilkan ${shown.length} dari ${list.length} gereja`;
+  $('#natInfo').textContent = list.length > LIMIT ? `Gunakan pencarian atau filter untuk menyaring ${list.length} gereja.` : '';
+  renderLegend([...new Set(semuaGereja.map(g => g.nama_wilayah).filter(Boolean))]);
+  initMap();
+  if (!markersLayer) return;
+  markersLayer.clearLayers();
+  const bounds = [];
+  list.forEach(g => {
+    const lat = parseFloat(g.latitude), lng = parseFloat(g.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    bounds.push([lat, lng]);
+    const icon = L.divIcon({ className:'pin-icon', html:pinSvg(wColor(g.nama_wilayah),22), iconSize:[22,29], iconAnchor:[11,29], popupAnchor:[0,-26] });
+    const foto = g.foto || g.gambar || '';
+    const mk = L.marker([lat, lng], { icon }).bindPopup(
+      `<div class="popup-name">${esc(g.nama_gereja)}</div>`+
+      `<div class="popup-pastor">Pdt. ${esc(g.nama_pendeta||'-')}</div>`+
+      (foto ? `<img src="${esc(foto)}" alt="${esc(g.nama_gereja)}" style="width:100%;height:120px;object-fit:cover;border-radius:8px;margin:4px 0">` : '')+
+      `<div class="popup-addr">${esc(g.alamat)}${g.no_telepon ? '<br>Telp: '+esc(g.no_telepon) : ''}</div>`+
+      `<a class="popup-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lat+','+lng)}" target="_blank" rel="noopener">Buka Google Maps →</a>`
+    ).addTo(markersLayer);
+    mk.on('mouseover', () => mk.openPopup());
+  });
+  $('#mapCount').textContent = `${bounds.length} titik gereja di peta`;
+  if (bounds.length) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 11 });
+}
+
+function applyFilter(){
+  const q = $('#qAll').value.trim().toLowerCase(), w = $('#fWilayah').value, k = $('#fKategori').value;
+  renderNasional(semuaGereja.filter(g => {
+    if (w && g.nama_wilayah !== w) return false;
+    if (k && g.kategori !== k) return false;
+    if (q && ![g.nama_gereja, g.alamat, g.nama_pendeta, g.nama_wilayah, g.cakupan_area].join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  }));
+}
+
+async function loadNasional(){
+  try {
+    const j = await call('/api/gereja');
+    semuaGereja = j.data || [];
+    const resort = semuaGereja.filter(g => g.kategori === 'Resort').length;
+    const khusus = semuaGereja.filter(g => g.kategori === 'Jemaat Khusus').length;
+    const wList = [...new Set(semuaGereja.map(g => g.nama_wilayah).filter(Boolean))];
+    $('#badgeTotal').textContent = semuaGereja.length;
+    $('#natStats').innerHTML = [['Total Gereja',semuaGereja.length],['Resort',resort],['Jemaat Khusus',khusus],['Wilayah',wList.length]]
+      .map(([l,v]) => `<div class="stat-box"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+    const sel = $('#fWilayah');
+    wList.forEach(w => { const o = document.createElement('option'); o.value=w; o.textContent=w; sel.appendChild(o); });
+    renderNasional(semuaGereja);
+  } catch(e){ $('#natCards').innerHTML = '<p class="empty">Gagal memuat data gereja.</p>'; }
+}
+
+$('#qAll').addEventListener('input', applyFilter);
+$('#fWilayah').addEventListener('change', applyFilter);
+$('#fKategori').addEventListener('change', applyFilter);
+$('#btnReset').addEventListener('click', () => { $('#qAll').value=''; $('#fWilayah').value=''; $('#fKategori').value=''; renderNasional(semuaGereja); });
+
+// ─── Tab 2: Baduta ───
+function tampil(mode, kab){
+  const st = $('#state');
+  mitraAktif = (mode === 'mitra');
+  $('#isi').hidden = !mitraAktif;
+  $('#btnKirim').hidden = !mitraAktif;
+  st.hidden = mitraAktif;
+  if (mitraAktif) return;
+  const set = (ico,t,p) => { $('#stateIco').textContent=ico; $('#stateTitle').textContent=t; $('#stateText').textContent=p; };
+  if (mode==='awal')   set('?','Pilih wilayah integrasi','Saat ini pertukaran data baduta dengan Posyandu Elvita aktif untuk wilayah Tebing Tinggi.');
+  if (mode==='memuat') set('…','Memuat data','Sebentar ya, data sedang diambil.');
+  if (mode==='kosong') set('0','Belum ada mitra di '+kab,'Wilayah ini belum memiliki gereja mitra pendampingan baduta.');
+  if (mode==='galat')  set('!','Data belum bisa dimuat','Periksa koneksi, lalu coba lagi.');
+}
+
+function isiGereja(kab, semua){
+  const L=24, d=semua.slice(0,L);
+  $('#kabLabel').textContent=kab;
+  $('#cards').innerHTML = d.length ? d.map(g=>renderCard(g,false)).join('') : '<p class="empty">Belum ada gereja.</p>';
+  $('#infoGereja').textContent = semua.length>L ? `Menampilkan ${L} dari ${semua.length} gereja.` : '';
+}
+
+function isiStats(b, ok=true){
+  $('#stats').innerHTML = [['Baduta terdata',b?.total_baduta],['Ibu',b?.total_ibu],['Laki-laki',b?.laki_laki],['Perempuan',b?.perempuan]]
+    .map(([l,v])=>`<div class="stat-box"><b>${esc(v??'-')}</b><span>${l}</span></div>`).join('');
+  conn(ok);
+}
+
+async function loadKegiatan(){
+  const box=$('#kegiatan');
+  try {
+    const j=await call('/api/kegiatan'), d=j.data||[];
+    box.className = d.length ? 'scroll' : 'empty';
+    box.innerHTML = d.length
+      ? `<table><thead><tr><th>Gereja</th><th>Kegiatan</th><th>Jadwal</th><th>Sasaran</th><th>Pengirim</th></tr></thead><tbody>${
+          d.map(k=>`<tr><td>${esc(k.nama_gereja)}</td><td>${esc(k.jenis_kegiatan)}</td><td>${esc(k.jadwal||'-')}</td><td>${esc(k.jumlah_sasaran??'-')}</td><td>${esc(k.dikirim_oleh||'-')}</td></tr>`).join('')
+        }</tbody></table>` : 'Belum ada kegiatan.';
+  } catch(e){ box.className='empty'; box.textContent='Daftar kegiatan belum tersedia.'; }
+}
+
+async function cari(){
+  const kab=$('#kab').value.trim();
+  $('#msgSide').className='msg';
+  if (!kab){ tampil('awal'); return; }
+  const btn=$('#btnLoad'); btn.disabled=true;
+  tampil('memuat');
+  try {
+    let b=null;
+    try {
+      const j=await call('/api/gereja/baduta?kabupaten='+encodeURIComponent(kab));
+      if(!Number(j.baduta?.total_baduta)){ tampil('kosong',kab); btn.disabled=false; return; }
+      b=j.baduta;
+    } catch(e){ b=null; }
+    const g=await call('/api/gereja?kabupaten='+encodeURIComponent(kab)), list=g.data||[];
+    if(!b&&!list.length){ tampil('kosong',kab); btn.disabled=false; return; }
+    isiStats(b,Boolean(b)); isiGereja(kab,list); tampil('mitra',kab); await loadKegiatan();
+  } catch(e){ tampil('galat'); }
+  btn.disabled=false;
+}
+
+$('#btnLoad').addEventListener('click', cari);
+$('#kab').addEventListener('keydown', e => { if(e.key==='Enter') cari(); });
+document.querySelectorAll('.pill[data-kab]').forEach(b => b.addEventListener('click', ()=>{ $('#kab').value=b.dataset.kab; cari(); }));
+
+$('#btnKirim').addEventListener('click', async () => {
+  const kab=$('#kab').value.trim(), msg=$('#msgSide');
+  if(!kab){ show(msg,'Isi wilayah dulu.','err'); return; }
+  const btn=$('#btnKirim'); btn.disabled=true;
+  try {
+    const j=await call('/api/gereja/kirim-baduta?kabupaten='+encodeURIComponent(kab),{method:'POST'});
+    const gagal=(j.gagal||[]).length;
+    show(msg,`Terkirim ${j.terkirim} dari ${j.total} gereja.`+(j.sudah_ada?` ${j.sudah_ada} sudah ada di Elvita.`:'')+(gagal?` ${gagal} gagal.`:''),gagal?'err':'ok');
+  } catch(e){ show(msg,e.message,'err'); }
+  btn.disabled=false;
+});
+
+setInterval(()=>{ if(mitraAktif && !$('#tab-baduta').hidden) loadKegiatan(); }, 10000);
+tampil('awal');
+loadNasional();
+</script>
+</body>
+</html>
